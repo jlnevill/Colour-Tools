@@ -1,8 +1,62 @@
-The Camera Chromaticity & Gamut Mapping Tool is a self-contained, single-file HTML application that visualises the colour gamuts of professional digital cameras and compares them against industry-standard target colour spaces. It requires no server, no installation, and no network connection — open the HTML file in any modern browser.
-The tool is built on the CIE 1931 xy chromaticity diagram and presents two complementary plot types: a traditional CIE 1931 xy diagram and an xy polar plot centred on the working white point. Camera characteristics are derived from DNG ForwardMatrix 2 values extracted with ExifTool. A seperate X2DII camera matrix - X2DII CM1 was added and derived directly from the embedded color matrix of the .3fr file.
+# Colour Tools
 
-The Colourspace Gamut Mapping Tool is a self-contained, single-file HTML application that visualises industry-standard colour spaces on the CIE 1931 xy chromaticity diagram and polar plot, and applies five distinct gamut mapping strategies to show how colours are transformed when converting from one colour space to another.
+Self-contained browser tools for visualising camera chromaticity, colour space gamuts and luminance-aware gamut mapping.
 
-The Luminance-Aware Gamut Mapping Tool is a companion to the xy chromaticity gamut mapping tool that adds the luminance dimension missing from pure chromaticity analysis. For any source→target conversion across 17 colour spaces spanning D50, D65, and D60 native white points, it derives the full RGB→XYZ matrix from each space's primary chromaticities and white point, extracting the Y luminance coefficients that quantify each channel's contribution to overall brightness — for sRGB these are the canonical 0.2126 / 0.7152 / 0.0722. Primaries and gamut boundaries are converted to CIELAB and rendered in four views selectable via tooltipped buttons: the a*b* plane (hue and chroma), the L*C* plane (lightness vs saturation, C* axis extended to 360 to accommodate ProPhoto's extreme primaries), L*h° polar (hue angle with L* as radius), and a fully interactive 3D LCh view showing the gamut bodies as colour-spectrum-filled solids in cylindrical Lab space. The 3D view renders three independently toggleable elements — the source gamut as a solid-line wireframe cage, the target as a dashed wireframe cage, and the mapped gamut as a depth-sorted colour-filled solid with Lambertian shading and Lab→sRGB face colouring — all rotatable by click-drag and scalable via a 30–200% zoom slider defaulting to 50%. Gamut boundaries throughout are sampled at 180 angular intervals with luminance computed via RGB→XYZ edge parametrisation, and each strategy produces a geometrically distinct Lab representation: Compress shows a uniformly scaled source boundary; Relative Colorimetric shows the WP-translated and clipped boundary; Hard Clip and Hue-Preserve show the source∩target intersection; and Chroma Map renders a 50% chroma contour illustrating its interior scaling. The analysis panel reports Y-coefficients, per-primary CIELAB values with ΔL* impact ratings, and a narrative covering luminance weighting, per-channel lightness implications, mapping outcomes, and a grey balance verdict — all exportable as a structured plain-text report.
+**Live site:** https://jlnevill.github.io/Colour-Tools/
 
-All are offered "as-is", I hope you find them useful!
+Each tool is a single HTML file. You don't need a server, an install or a network connection: download the file and open it in any modern browser.
+
+## Tools
+
+| Tool | File | Guide |
+|---|---|---|
+| Camera Chromaticity & Gamut Mapping (v5) | [`Color_Mapping_v5.html`](Color_Mapping_v5.html) | [PDF, 14 pages](Camera_Chromaticity_Gamut_Mapping_Guide_2.pdf) |
+| Colour Space Gamut Mapping (v2) | [`Colorspace_Mapping_v2.html`](Colorspace_Mapping_v2.html) | [PDF, 19 pages](Colorspace_Gamut_Mapping_Guide.pdf) |
+| Luminance-Aware Gamut Mapping (v4) | [`Luminance_Mapping_v4.html`](Luminance_Mapping_v4.html) | — |
+
+### Camera Chromaticity & Gamut Mapping
+
+Visualises the colour gamuts of professional digital cameras and compares them against industry-standard target colour spaces.
+
+- Two plot types: a traditional CIE 1931 xy diagram and an xy polar plot centred on the working white point.
+- Camera characteristics are derived from DNG ForwardMatrix 2 values extracted with ExifTool.
+- Includes a separate X2DII camera matrix, X2DII CM1, derived directly from the embedded colour matrix of the .3fr file.
+
+### Colour Space Gamut Mapping
+
+Visualises industry-standard colour spaces on the CIE 1931 xy chromaticity diagram and polar plot, and shows how colours are transformed when converting from one colour space to another.
+
+Five gamut-mapping strategies:
+
+- **Compress:** scales the source gamut uniformly to fit.
+- **Relative Colorimetric:** translates to the target white point, then clips.
+- **Hard Clip:** keeps the intersection of source and target.
+- **Hue-Preserve:** clips while holding hue constant.
+- **Chroma Map:** scales chroma towards the interior.
+
+### Luminance-Aware Gamut Mapping
+
+A companion to the xy tools that adds the luminance dimension a chromaticity diagram leaves out.
+
+- Covers 17 colour spaces with D50, D65 and D60 native white points.
+- Derives the full RGB→XYZ matrix from each space's primaries and white point, and extracts the Y luminance coefficients that show each channel's contribution to brightness (for sRGB: 0.2126 / 0.7152 / 0.0722).
+- Converts primaries and gamut boundaries to CIELAB and shows them in four views:
+  - **a\*b\* plane:** hue and chroma.
+  - **L\*C\* plane:** lightness against saturation. The C\* axis extends to 360 to fit ProPhoto's extreme primaries.
+  - **L\*h° polar:** hue angle with L\* as the radius.
+  - **3D LCh:** an interactive view of the source gamut (solid wireframe), the target (dashed wireframe) and the mapped gamut (shaded, colour-filled solid). Rotate it by dragging and zoom it from 30% to 200%.
+- Each mapping strategy produces a distinct Lab shape. Compress shows a uniformly scaled source boundary. Relative Colorimetric shows the white-point-translated and clipped boundary. Hard Clip and Hue-Preserve show the source∩target intersection. Chroma Map shows a 50% chroma contour.
+- The analysis panel reports Y coefficients, per-primary CIELAB values with ΔL\* impact ratings, and a narrative covering luminance weighting, per-channel lightness, mapping outcomes and a grey-balance verdict. You can export it as a plain-text report.
+
+## Using the tools
+
+- **Online:** open the [live site](https://jlnevill.github.io/Colour-Tools/) and pick a tool.
+- **Offline:** download the `.html` file you want and open it in a browser. Nothing is sent anywhere.
+
+## Licence
+
+[GNU General Public License v3.0](LICENSE).
+
+All tools are offered "as-is". I hope you find them useful!
+
+— John L. Nevill
