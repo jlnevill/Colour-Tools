@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colour Tools · John L. Nevill</title>
+    <meta name="description" content="Self-contained browser tools for visualising camera chromaticity, colour space gamuts and luminance-aware gamut mapping.">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+        * { box-sizing: border-box; }
+        :root {
+            --bg0: #070b12;
+            --bg1: #0d1420;
+            --bg2: #131d2e;
+            --bg3: #1a2740;
+            --border: rgba(100,140,200,0.15);
+            --border-hi: rgba(100,160,255,0.4);
+            --text: #c8d8f0;
+            --muted: #5a7090;
+            --accent: #4a9eff;
+            --accent2: #e8b84a;
+            --mono: 'JetBrains Mono', monospace;
+            --sans: 'DM Sans', sans-serif;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            background: var(--bg0);
+            font-family: var(--sans);
+            margin: 0;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+        /* Header */
+        header { border-bottom: 1px solid var(--border); }
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 0; font-family: var(--mono); font-size: 0.72rem;
+        }
+        .topbar .brand { color: white; font-weight: 600; letter-spacing: 0.02em; }
+        .topbar nav a { color: var(--muted); margin-left: 18px; }
+        .topbar nav a:hover { color: var(--text); text-decoration: none; }
+
+        /* Hero */
+        .hero {
+            display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px;
+            align-items: center; padding: 56px 0 48px;
+        }
+        .eyebrow {
+            font-family: var(--mono); font-size: 0.68rem; color: var(--accent2);
+            text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 10px;
+        }
+        h1 {
+            color: white; font-size: 2.4rem; font-weight: 600; line-height: 1.15;
+            margin: 0 0 16px; letter-spacing: -0.02em;
+        }
+        .lede { font-size: 1.02rem; color: var(--text); margin: 0 0 22px; max-width: 34em; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip {
+            background: var(--bg2); border: 1px solid var(--border); color: var(--muted);
+            font-family: var(--mono); font-size: 0.66rem; padding: 4px 10px; border-radius: 20px;
+        }
+        .diagram {
+            background: var(--bg1); border: 1px solid var(--border); border-radius: 10px;
+            padding: 14px;
+        }
+        .diagram svg { width: 100%; height: auto; display: block; }
+        .diagram .cap {
+            font-family: var(--mono); font-size: 0.62rem; color: var(--muted);
+            display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px;
+        }
+        .diagram .cap span::before {
+            content: ""; display: inline-block; width: 14px; height: 0;
+            border-top: 2px solid currentColor; vertical-align: middle; margin-right: 6px;
+        }
+
+        /* Sections */
+        section { padding: 40px 0; border-top: 1px solid var(--border); }
+        h2 {
+            color: white; font-size: 1.1rem; font-weight: 600; margin: 0 0 6px;
+            letter-spacing: -0.01em;
+        }
+        .section-sub { color: var(--muted); font-family: var(--mono); font-size: 0.72rem; margin: 0 0 24px; }
+
+        /* Tool cards */
+        .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .card {
+            background: var(--bg1); border: 1px solid var(--border); border-radius: 10px;
+            padding: 20px; display: flex; flex-direction: column;
+            transition: border-color .15s, transform .15s;
+        }
+        .card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+        .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+        .card h3 { color: white; font-size: 0.98rem; font-weight: 600; margin: 0; line-height: 1.3; }
+        .badge {
+            background: var(--bg3); border: 1px solid var(--border); color: var(--muted);
+            font-family: var(--mono); font-size: 0.6rem; padding: 2px 8px; border-radius: 20px;
+            white-space: nowrap;
+        }
+        .card .kicker { font-family: var(--mono); font-size: 0.64rem; color: var(--accent2); margin-bottom: 12px; }
+        .card p { font-size: 0.86rem; margin: 0 0 12px; }
+        .card ul { margin: 0 0 18px; padding-left: 18px; font-size: 0.8rem; color: var(--text); }
+        .card li { margin-bottom: 4px; }
+        .card li::marker { color: var(--muted); }
+        .card .actions { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn {
+            display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 600;
+            padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border);
+            background: var(--bg2); color: var(--text);
+        }
+        .btn:hover { text-decoration: none; border-color: var(--border-hi); color: white; }
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: #04101f; }
+        .btn.primary:hover { background: #6cb2ff; color: #04101f; }
+
+        /* Guides */
+        .guides { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .guide {
+            display: flex; gap: 16px; align-items: center;
+            background: var(--bg1); border: 1px solid var(--border); border-radius: 10px;
+            padding: 16px 18px; color: var(--text);
+        }
+        .guide:hover { border-color: var(--border-hi); text-decoration: none; }
+        .guide .icon {
+            flex: none; width: 40px; height: 48px; border-radius: 4px;
+            background: var(--bg3); border: 1px solid var(--border);
+            display: grid; place-items: center;
+            font-family: var(--mono); font-size: 0.58rem; color: var(--accent2); font-weight: 700;
+        }
+        .guide strong { display: block; color: white; font-weight: 500; font-size: 0.9rem; }
+        .guide span { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); }
+
+        /* About */
+        .about { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; font-size: 0.9rem; }
+        .about p { margin: 0 0 12px; }
+        .about dl { margin: 0; font-size: 0.82rem; }
+        .about dt { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+        .about dd { margin: 2px 0 14px; }
+
+        footer {
+            border-top: 1px solid var(--border); padding: 20px 0 32px;
+            font-family: var(--mono); font-size: 0.66rem; color: var(--muted);
+        }
+        footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+        @media (max-width: 880px) {
+            .hero { grid-template-columns: 1fr; padding-top: 36px; }
+            .tools { grid-template-columns: 1fr; }
+            .guides, .about { grid-template-columns: 1fr; }
+            h1 { font-size: 1.9rem; }
+        }
+        @media (max-width: 520px) {
+            .topbar nav a:not(:last-child) { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="wrap topbar">
+        <span class="brand">COLOUR TOOLS</span>
+        <nav>
+            <a href="#tools">Tools</a>
+            <a href="#guides">Guides</a>
+            <a href="#about">About</a>
+            <a href="https://github.com/jlnevill/Colour-Tools">GitHub ↗</a>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+
+    <div class="hero">
+        <div>
+            <div class="eyebrow">Chromaticity · Gamut · Luminance</div>
+            <h1>Browser tools for seeing how colour moves between spaces</h1>
+            <p class="lede">
+                Three single-file HTML apps for visualising camera gamuts and
+                standard colour spaces on the CIE&nbsp;1931 xy diagram, comparing
+                gamut-mapping strategies, and measuring what a conversion does to lightness in CIELAB.
+                You don't need a server or an install. Open a tool in any modern browser.
+            </p>
+            <div class="chips">
+                <span class="chip">CIE 1931 xy</span>
+                <span class="chip">xy polar plot</span>
+                <span class="chip">DNG ForwardMatrix 2</span>
+                <span class="chip">CIELAB / LCh</span>
+                <span class="chip">D50 · D60 · D65</span>
+                <span class="chip">Text report export</span>
+            </div>
+        </div>
+
+        <figure class="diagram" aria-label="CIE 1931 xy chromaticity diagram with sRGB, Display P3 and Rec. 2020 gamuts">
+            <svg viewBox="-0.04 -0.9 0.84 0.94" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="locus" x1="0" y1="1" x2="1" y2="0">
+                        <stop offset="0" stop-color="#6a4cff"/>
+                        <stop offset="0.3" stop-color="#2fb5ff"/>
+                        <stop offset="0.55" stop-color="#3ddc84"/>
+                        <stop offset="0.8" stop-color="#ffd23f"/>
+                        <stop offset="1" stop-color="#ff4a4a"/>
+                    </linearGradient>
+                </defs>
+                <!-- grid (y is negated so up is positive) -->
+                <g stroke="rgba(100,140,200,0.12)" stroke-width="0.002">
+                    <line x1="0" y1="-0.1" x2="0.8" y2="-0.1"/><line x1="0" y1="-0.2" x2="0.8" y2="-0.2"/>
+                    <line x1="0" y1="-0.3" x2="0.8" y2="-0.3"/><line x1="0" y1="-0.4" x2="0.8" y2="-0.4"/>
+                    <line x1="0" y1="-0.5" x2="0.8" y2="-0.5"/><line x1="0" y1="-0.6" x2="0.8" y2="-0.6"/>
+                    <line x1="0" y1="-0.7" x2="0.8" y2="-0.7"/><line x1="0" y1="-0.8" x2="0.8" y2="-0.8"/>
+                    <line x1="0.1" y1="0" x2="0.1" y2="-0.9"/><line x1="0.2" y1="0" x2="0.2" y2="-0.9"/>
+                    <line x1="0.3" y1="0" x2="0.3" y2="-0.9"/><line x1="0.4" y1="0" x2="0.4" y2="-0.9"/>
+                    <line x1="0.5" y1="0" x2="0.5" y2="-0.9"/><line x1="0.6" y1="0" x2="0.6" y2="-0.9"/>
+                    <line x1="0.7" y1="0" x2="0.7" y2="-0.9"/>
+                </g>
+                <g stroke="rgba(100,140,200,0.35)" stroke-width="0.003">
+                    <line x1="0" y1="0" x2="0.8" y2="0"/><line x1="0" y1="0" x2="0" y2="-0.9"/>
+                </g>
+                <!-- spectral locus (approximate, 380–700 nm) -->
+                <path fill="rgba(74,158,255,0.05)" stroke="url(#locus)" stroke-width="0.006" stroke-linejoin="round"
+                      d="M0.1741,-0.0050 L0.1440,-0.0297 L0.1241,-0.0578 L0.0913,-0.1327 L0.0454,-0.2950
+                         L0.0082,-0.5384 L0.0139,-0.7502 L0.0743,-0.8338 L0.1547,-0.8059 L0.2296,-0.7543
+                         L0.3016,-0.6923 L0.3731,-0.6245 L0.4441,-0.5547 L0.5125,-0.4866 L0.5752,-0.4242
+                         L0.6270,-0.3725 L0.6915,-0.3083 L0.7347,-0.2653 Z"/>
+                <!-- Rec. 2020 -->
+                <polygon points="0.708,-0.292 0.170,-0.797 0.131,-0.046" fill="none" stroke="#e8b84a" stroke-width="0.004" stroke-dasharray="0.012 0.008"/>
+                <!-- Display P3 -->
+                <polygon points="0.680,-0.320 0.265,-0.690 0.150,-0.060" fill="none" stroke="#3ddc84" stroke-width="0.004"/>
+                <!-- sRGB -->
+                <polygon points="0.640,-0.330 0.300,-0.600 0.150,-0.060" fill="rgba(74,158,255,0.12)" stroke="#4a9eff" stroke-width="0.005"/>
+                <!-- D65 -->
+                <circle cx="0.3127" cy="-0.3290" r="0.008" fill="white"/>
+                <text x="0.325" y="-0.335" fill="#c8d8f0" font-family="JetBrains Mono, monospace" font-size="0.024">D65</text>
+                <g fill="#5a7090" font-family="JetBrains Mono, monospace" font-size="0.022">
+                    <text x="0.77" y="0.03">x</text>
+                    <text x="-0.035" y="-0.86">y</text>
+                </g>
+            </svg>
+            <figcaption class="cap">
+                <span style="color:#4a9eff">sRGB</span>
+                <span style="color:#3ddc84">Display P3</span>
+                <span style="color:#e8b84a">Rec. 2020</span>
+            </figcaption>
+        </figure>
+    </div>
+
+    <section id="tools">
+        <h2>The tools</h2>
+        <p class="section-sub">Each tool is one HTML file. Open it here or download it and use it offline.</p>
+
+        <div class="tools">
+            <article class="card">
+                <div class="card-head">
+                    <h3>Camera Chromaticity &amp; Gamut Mapping</h3>
+                    <span class="badge">v5</span>
+                </div>
+                <div class="kicker">Color_Mapping_v5.html</div>
+                <p>Plots professional digital camera gamuts against industry-standard target colour spaces.</p>
+                <ul>
+                    <li>CIE 1931 xy diagram and an xy polar plot centred on the working white point</li>
+                    <li>Camera primaries derived from DNG ForwardMatrix&nbsp;2 values (via ExifTool)</li>
+                    <li>Includes an X2DII CM1 matrix taken from the embedded .3fr colour matrix</li>
+                </ul>
+                <div class="actions">
+                    <a class="btn primary" href="Color_Mapping_v5.html">Open tool →</a>
+                    <a class="btn" href="Camera_Chromaticity_Gamut_Mapping_Guide_2.pdf">Guide (PDF)</a>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-head">
+                    <h3>Colour Space Gamut Mapping</h3>
+                    <span class="badge">v2</span>
+                </div>
+                <div class="kicker">Colorspace_Mapping_v2.html</div>
+                <p>Shows standard colour spaces on the xy diagram and polar plot, and how colours change when you convert from one to another.</p>
+                <ul>
+                    <li>Five gamut-mapping strategies: Compress, Relative Colorimetric, Hard Clip, Hue-Preserve and Chroma Map</li>
+                    <li>Source → target comparison with a selectable white point</li>
+                    <li>Analysis panel with exportable report</li>
+                </ul>
+                <div class="actions">
+                    <a class="btn primary" href="Colorspace_Mapping_v2.html">Open tool →</a>
+                    <a class="btn" href="Colorspace_Gamut_Mapping_Guide.pdf">Guide (PDF)</a>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-head">
+                    <h3>Luminance-Aware Gamut Mapping</h3>
+                    <span class="badge">v4</span>
+                </div>
+                <div class="kicker">Luminance_Mapping_v4.html</div>
+                <p>A companion to the xy tools that adds luminance, the dimension a chromaticity diagram leaves out.</p>
+                <ul>
+                    <li>17 colour spaces with D50, D65 and D60 native white points</li>
+                    <li>Full RGB→XYZ matrices and Y coefficients (sRGB: 0.2126 / 0.7152 / 0.0722)</li>
+                    <li>a*b*, L*C*, L*h° polar and interactive 3D LCh views</li>
+                    <li>Per-primary ΔL* impact ratings and a grey-balance verdict</li>
+                </ul>
+                <div class="actions">
+                    <a class="btn primary" href="Luminance_Mapping_v4.html">Open tool →</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="guides">
+        <h2>Guides</h2>
+        <p class="section-sub">Background and step-by-step use of the two xy chromaticity tools.</p>
+        <div class="guides">
+            <a class="guide" href="Camera_Chromaticity_Gamut_Mapping_Guide_2.pdf">
+                <div class="icon">PDF</div>
+                <div>
+                    <strong>Camera Chromaticity &amp; Gamut Mapping Guide</strong>
+                    <span>14 pages</span>
+                </div>
+            </a>
+            <a class="guide" href="Colorspace_Gamut_Mapping_Guide.pdf">
+                <div class="icon">PDF</div>
+                <div>
+                    <strong>Colour Space Gamut Mapping Guide</strong>
+                    <span>19 pages</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section id="about">
+        <h2>About</h2>
+        <p class="section-sub">How to use them, and the terms they're offered under.</p>
+        <div class="about">
+            <div>
+                <p>
+                    Every tool is a self-contained HTML file with no dependencies to install and
+                    no data sent anywhere. To use one offline, download the file from the repository
+                    and open it in a browser.
+                </p>
+                <p>All are offered "as-is". I hope you find them useful!</p>
+            </div>
+            <dl>
+                <dt>Author</dt>
+                <dd>John L. Nevill</dd>
+                <dt>Licence</dt>
+                <dd><a href="LICENSE">GNU General Public License v3.0</a></dd>
+                <dt>Source</dt>
+                <dd><a href="https://github.com/jlnevill/Colour-Tools">github.com/jlnevill/Colour-Tools</a></dd>
+            </dl>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="wrap">
+        <span>© John L. Nevill · GPL-3.0</span>
+        <span>The xy diagram above is an illustrative approximation of the spectral locus.</span>
+    </div>
+</footer>
+
+</body>
+</html>
